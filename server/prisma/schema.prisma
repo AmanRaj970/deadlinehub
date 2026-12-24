@@ -1,0 +1,123 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  STUDENT
+}
+
+enum Category {
+  ASSIGNMENT
+  EXAM
+  PROJECT
+  LAB
+  PRESENTATION
+  OTHER
+}
+
+enum Status {
+  ACTIVE
+  CANCELLED
+}
+
+model User {
+  id           String            @id @default(uuid()) @db.Uuid
+  name         String            @db.VarChar(100)
+  email        String            @unique @db.VarChar(255)
+  passwordHash String            @map("password_hash")
+  createdAt    DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  classrooms   Classroom[]
+  memberships  Membership[]
+  deadlines    Deadline[]
+  progress     Progress[]
+  changes      DeadlineHistory[]
+
+  @@map("users")
+}
+
+model Classroom {
+  id             String       @id @default(uuid()) @db.Uuid
+  name           String       @db.VarChar(150)
+  description    String?
+  inviteCodeHash String?      @unique @map("invite_code_hash")
+  createdBy      String       @map("created_by") @db.Uuid
+  creator        User         @relation(fields: [createdBy], references: [id])
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  memberships    Membership[]
+  deadlines      Deadline[]
+
+  @@map("classrooms")
+}
+
+model Membership {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  classroomId String    @map("classroom_id") @db.Uuid
+  role        Role      @default(STUDENT)
+  joinedAt    DateTime  @default(now()) @map("joined_at") @db.Timestamptz(3)
+  user        User      @relation(fields: [userId], references: [id])
+  classroom   Classroom @relation(fields: [classroomId], references: [id])
+
+  @@unique([userId, classroomId])
+  @@index([classroomId])
+  @@map("memberships")
+}
+
+model Deadline {
+  id          String            @id @default(uuid()) @db.Uuid
+  classroomId String            @map("classroom_id") @db.Uuid
+  createdBy   String            @map("created_by") @db.Uuid
+  title       String            @db.VarChar(200)
+  description String?
+  subject     String            @db.VarChar(100)
+  category    Category
+  dueDate     DateTime          @map("due_date") @db.Timestamptz(3)
+  source      String?
+  status      Status            @default(ACTIVE)
+  version     Int               @default(1)
+  createdAt   DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  creator     User              @relation(fields: [createdBy], references: [id])
+  classroom   Classroom         @relation(fields: [classroomId], references: [id])
+  progress    Progress[]
+  history     DeadlineHistory[]
+
+  @@index([classroomId, dueDate])
+  @@map("deadlines")
+}
+
+model Progress {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  deadlineId  String    @map("deadline_id") @db.Uuid
+  completedAt DateTime? @map("completed_at") @db.Timestamptz(3)
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user        User      @relation(fields: [userId], references: [id])
+  deadline    Deadline  @relation(fields: [deadlineId], references: [id])
+
+  @@unique([userId, deadlineId])
+  @@map("progress")
+}
+
+model DeadlineHistory {
+  id         String   @id @default(uuid()) @db.Uuid
+  deadlineId String   @map("deadline_id") @db.Uuid
+  changedBy  String   @map("changed_by") @db.Uuid
+  oldDueDate DateTime @map("old_due_date") @db.Timestamptz(3)
+  newDueDate DateTime @map("new_due_date") @db.Timestamptz(3)
+  reason     String
+  version    Int
+  changedAt  DateTime @default(now()) @map("changed_at") @db.Timestamptz(3)
+  editor     User     @relation(fields: [changedBy], references: [id])
+  deadline   Deadline @relation(fields: [deadlineId], references: [id])
+
+  @@unique([deadlineId, version])
+  @@map("deadline_history")
+}

@@ -1,4 +1,6 @@
+import { databaseHealth } from "./src/db-health.js";
 import express from "express";
+
 import cors from "cors";
 import dotenv from "dotenv";
 
@@ -11,7 +13,7 @@ app.use(cors({
 }));
 
 app.use(express.json());
-
+app.get("/api/health/db", databaseHealth);
 app.get("/api/health", (req, res) => {
     res.status(200).json({
         success: true,
