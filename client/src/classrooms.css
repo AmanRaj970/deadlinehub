@@ -1,0 +1,175 @@
+#root:has(.board),
+main:has(.board) {
+  width: 100%;
+  place-items: stretch;
+  display: block;
+  padding: 0;
+  background: #f5f7fd;
+}
+#root:has(.board) > aside {
+  display: none;
+}
+.board {
+  width: 100%;
+  min-height: 100svh;
+  overflow-wrap: anywhere;
+}
+.board nav,
+.board .line,
+.board .actions,
+.member {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.board nav {
+  background: #183eb0;
+  color: white;
+  padding: 18px max(5%, calc(50% - 520px));
+}
+.board button {
+  margin: 0;
+  width: auto;
+  padding: 10px 16px;
+  background: white;
+  border: 1px solid #ccd7ed;
+  color: #2146b6;
+  font-size: 14px;
+}
+.board nav button {
+  background: transparent;
+  color: white;
+  border-color: #8099e1;
+}
+.board button.primary {
+  background: #244bc5;
+  border-color: #244bc5;
+  color: white;
+}
+.work {
+  margin: auto;
+  width: min(90%, 1040px);
+  padding: 56px 0;
+}
+.hello {
+  margin-bottom: 8px;
+}
+.board h1,
+.board h2,
+.board small {
+  margin: 0;
+}
+.board h2 {
+  font-size: 21px;
+  letter-spacing: -0.03em;
+}
+.board form,
+.board article {
+  border: 1px solid #dbe2f2;
+  border-radius: 18px;
+  background: white;
+  padding: 25px;
+}
+.board form {
+  max-width: 580px;
+}
+.board form .actions {
+  justify-content: start;
+  margin-top: 20px;
+}
+.board .invite {
+  background: #e5edff;
+  border-color: #bbd0ff;
+}
+.invite .line {
+  margin-top: 15px;
+}
+.invite code {
+  color: #133692;
+  font-size: clamp(16px, 3vw, 22px);
+  letter-spacing: 0.06em;
+}
+.sub {
+  margin: 34px 0 14px;
+  border-bottom: 1px solid #d5deef;
+  color: #526383;
+  font-size: 14px;
+}
+.sub button,
+.bottom button {
+  padding: 9px 0;
+  background: transparent;
+  border: 0;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 18px;
+}
+.board .room {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding-bottom: 14px;
+}
+.room h2 {
+  margin: 18px 0 5px;
+}
+.room p {
+  flex: 1;
+  margin-bottom: 22px;
+}
+.bottom {
+  border-top: 1px solid #e5eaf5;
+  padding-top: 6px;
+}
+.badge {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  background: #dffc89;
+  color: #19376d;
+  border-radius: 12px;
+  font-size: 18px;
+}
+.room:nth-child(3n + 2) .badge {
+  background: #ffdaae;
+}
+.room:nth-child(3n) .badge {
+  background: #e7dafa;
+}
+.member {
+  padding: 12px 0;
+  border-bottom: 1px solid #dae3f2;
+}
+.empty {
+  text-align: center;
+}
+@media (max-width: 640px) {
+  .work {
+    padding-top: 28px;
+  }
+  .board button {
+    padding: 10px;
+    font-size: 13px;
+  }
+  .board .actions {
+    gap: 6px;
+  }
+  .board .line {
+    gap: 14px;
+  }
+  .board article,
+  .board form {
+    padding: 18px;
+  }
+  .board header {
+    font-size: 18px;
+  }
+  .sub {
+    margin-top: 18px;
+  }
+}

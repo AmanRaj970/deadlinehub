@@ -1,3 +1,4 @@
+import Classrooms from "./Classrooms";
 import { useState } from "react";
 import {
   BrowserRouter,
@@ -123,26 +124,6 @@ function Form({ create = false }) {
   );
 }
 
-function Dashboard() {
-  const { user, logout } = useSession();
-  const [failed, setFailed] = useState(false);
-  if (!user) return <Navigate replace to="/login" />;
-  return (
-    <section>
-      <span className="tag">Student dashboard</span>
-      <h1>Hi, {user.name}</h1>
-      <p>Signed in as {user.email}</p>
-      <article>
-        <strong>Your classrooms</strong>
-        <p>Classroom invitations and shared deadlines are coming next.</p>
-      </article>
-      {failed && <p role="alert">Logout failed. Please try again.</p>}
-      <button onClick={() => logout().catch(() => setFailed(true))}>
-        Log out
-      </button>
-    </section>
-  );
-}
 
 function Planner() {
   return (
@@ -180,7 +161,7 @@ export default function App() {
           <Routes>
             <Route path="/register" element={<Form key="register" create />} />
             <Route path="/login" element={<Form key="login" />} />
-            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/dashboard" element={<Classrooms />} />
             <Route path="*" element={<Navigate replace to="/dashboard" />} />
           </Routes>
         </SessionProvider>

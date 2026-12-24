@@ -1,3 +1,4 @@
+import classrooms from "./classrooms.js";
 import { databaseHealth } from "./src/db-health.js";
 import { mountAuth } from "./auth/index.js";
 import express from "express";
@@ -16,6 +17,7 @@ app.use(cors({
 
 app.use(express.json());
 mountAuth(app);
+app.use("/api/classes", classrooms);
 app.get("/api/health/db", databaseHealth);
 app.get("/api/health", (req, res) => {
     res.status(200).json({
