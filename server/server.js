@@ -1,4 +1,5 @@
 import { databaseHealth } from "./src/db-health.js";
+import { mountAuth } from "./auth/index.js";
 import express from "express";
 
 import cors from "cors";
@@ -9,10 +10,12 @@ dotenv.config();
 const app = express();
 
 app.use(cors({
-    origin: "http://localhost:5173"
+    origin: "http://localhost:5173",
+    credentials: true
 }));
 
 app.use(express.json());
+mountAuth(app);
 app.get("/api/health/db", databaseHealth);
 app.get("/api/health", (req, res) => {
     res.status(200).json({
