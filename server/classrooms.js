@@ -1,3 +1,4 @@
+import { classroomAction, AccessError } from "./classroom-access.js";
 import { Router } from "express";
 import { createHash, randomBytes } from "node:crypto";
 import { rateLimit } from "express-rate-limit";
@@ -39,10 +40,18 @@ router.get("/", async (req, res) => {
   const memberships = await prisma.membership.findMany({
     where: { userId: req.user.id },
     orderBy: { joinedAt: "desc" },
-    select: { role: true, classroom: { select: summary } },
+    select: {
+      role: true,
+      classroom: { select: { ...summary, createdBy: true } },
+    },
   });
   res.json({
-    classes: memberships.map(({ role, classroom }) => ({ ...classroom, role })),
+    classes: memberships.map(
+      ({ role, classroom: { createdBy, ...classroom } }) => ({
+        ...classroom,
+        role: createdBy === req.user.id ? "OWNER" : role,
+      }),
+    ),
   });
 });
 
@@ -50,11 +59,9 @@ router.post("/", limit, async (req, res) => {
   const name = clean(req.body?.name),
     description = clean(req.body?.description);
   if (!name || name.length > 150 || description.length > 500)
-    return res
-      .status(400)
-      .json({
-        error: "Enter a name up to 150 characters and a description up to 500.",
-      });
+    return res.status(400).json({
+      error: "Enter a name up to 150 characters and a description up to 500.",
+    });
   const code = newCode(),
     userId = req.user.id;
   // Prisma commits both the classroom and creator membership together.
@@ -104,32 +111,103 @@ router.get("/:id/members", async (req, res) => {
       memberships: { some: { userId: req.user.id } },
     },
     select: {
+      createdBy: true,
       memberships: {
         orderBy: { joinedAt: "asc" },
-        select: { role: true, user: { select: { name: true } } },
+        select: {
+          id: true,
+          userId: true,
+          role: true,
+          user: { select: { name: true } },
+        },
       },
     },
   });
   if (!room) return missing(res);
   res.json({
-    members: room.memberships.map((m) => ({ name: m.user.name, role: m.role })),
+    members: room.memberships.map((m) => ({
+      id: m.id,
+      self: m.userId === req.user.id,
+      name: m.user.name,
+      role: m.userId === room.createdBy ? "OWNER" : m.role,
+    })),
   });
 });
 
 router.post("/:id/invite", limit, async (req, res) => {
   const code = newCode();
-  const result = await prisma.classroom.updateMany({
-    where: {
-      id: req.params.id,
-      memberships: { some: { userId: req.user.id, role: "ADMIN" } },
-    },
-    data: { inviteCodeHash: digest(code) },
-  });
-  if (!result.count) return missing(res);
+  await classroomAction(req, true, (tx) =>
+    tx.classroom.update({
+      where: { id: req.params.id },
+      data: { inviteCodeHash: digest(code) },
+    }),
+  );
   res.json({ code });
+});
+
+for (const action of ["promote", "demote", "remove"]) {
+  router.post("/:id/members/:memberId/" + action, limit, async (req, res) => {
+    const { id: classroomId, memberId } = req.params;
+    if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(memberId))
+      return missing(res);
+    await classroomAction(req, true, async (tx, actor, ownerId) => {
+      // Scope the membership ID to the same room as the caller's admin role.
+      const target = await tx.membership.findFirst({
+        where: { id: memberId, classroomId },
+      });
+      if (!target) throw new AccessError(404, "Membership unavailable.");
+      if (target.userId === ownerId)
+        throw new AccessError(403, "The classroom owner is protected.");
+      if (
+        actor.userId !== ownerId &&
+        (action !== "remove" || target.role !== "STUDENT")
+      )
+        throw new AccessError(403, "Only the owner can manage admins.");
+      if (action !== "remove") {
+        const expected = action === "promote" ? "STUDENT" : "ADMIN";
+        if (target.role !== expected)
+          throw new AccessError(409, "Role changed. Refresh the member list.");
+        await tx.membership.update({
+          where: { id: memberId },
+          data: { role: action === "promote" ? "ADMIN" : "STUDENT" },
+        });
+      } else {
+        await tx.membership.delete({ where: { id: memberId } });
+        await tx.classroom.update({
+          where: { id: classroomId },
+          data: { inviteCodeHash: null },
+        });
+      }
+    });
+    res.sendStatus(204);
+  });
+}
+
+router.post("/:id/leave", limit, async (req, res) => {
+  await classroomAction(req, false, async (tx, actor, ownerId) => {
+    if (actor.userId === ownerId)
+      throw new AccessError(409, "The classroom owner cannot leave.");
+    if (actor.role === "ADMIN") {
+      const count = await tx.membership.count({
+        where: {
+          classroomId: actor.classroomId,
+          OR: [{ role: "ADMIN" }, { userId: ownerId }],
+        },
+      });
+      if (count <= 1)
+        throw new AccessError(
+          409,
+          "The classroom needs an active owner or admin.",
+        );
+    }
+    await tx.membership.delete({ where: { id: actor.id } });
+  });
+  res.sendStatus(204);
 });
 router.use((err, req, res, next) => {
   if (res.headersSent) return next(err);
+  if (err instanceof AccessError)
+    return res.status(err.status).json({ error: err.message });
   if (err.code === "P2002" && req.path === "/join")
     return res
       .status(409)

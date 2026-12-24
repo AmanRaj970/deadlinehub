@@ -173,3 +173,62 @@ main:has(.board) {
     margin-top: 18px;
   }
 }
+.roster > p {
+  font-size: 14px;
+  margin: 6px 0 15px;
+}
+.roster .member {
+  padding: 17px 0;
+  gap: 12px;
+}
+.identity,
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.identity > span {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  color: #2542a5;
+  background: #e4ebff;
+  border-radius: 50%;
+  font-weight: 700;
+}
+.identity small {
+  display: block;
+}
+.controls {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.board .roster button {
+  padding: 8px 11px;
+}
+.board .remove,
+.board .leave {
+  color: #aa2937;
+  border-color: #f1c4c8;
+}
+.board .leave {
+  margin-top: 18px;
+}
+.board .danger {
+  background: #ae2434;
+  color: white;
+}
+.roster .last,
+.decision {
+  background: #eef3ff;
+  padding: 14px;
+  border-radius: 12px;
+  margin-top: 17px;
+}
+.decision p {
+  margin: 6px 0 15px;
+  font-size: 14px;
+}

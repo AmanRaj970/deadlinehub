@@ -74,6 +74,7 @@ function Board({ user, logout }) {
   }
   function submit(e) {
     e.preventDefault();
+    if (mode === "list") return;
     const data = Object.fromEntries(new FormData(e.currentTarget));
     run(async () => {
       const url =
@@ -199,12 +200,34 @@ function Board({ user, logout }) {
             {mode === "list" && (
               <>
                 <h2>{selected.name} · Members</h2>
-                {members.map((m, i) => (
-                  <div className="member" key={i}>
-                    {m.name}
-                    <small>{m.role}</small>
-                  </div>
-                ))}
+                <Roster
+                  members={members}
+                  busy={busy}
+                  onAction={(action, member) =>
+                    run(async () => {
+                      const path =
+                        action === "leave"
+                          ? "leave"
+                          : "members/" + member.id + "/" + action;
+                      await api.post("/" + selected.id + "/" + path, {});
+                      if (action === "remove" || action === "leave")
+                        setInvite(null);
+                      switchMode("");
+                      setRefresh((n) => n + 1);
+                      setNotice(
+                        action === "leave"
+                          ? "You left " + selected.name + "."
+                          : action === "remove"
+                            ? member.name +
+                              " was removed. Generate a new code to invite people."
+                            : member.name +
+                              (action === "demote"
+                                ? " is now a student."
+                                : " is now an admin."),
+                      );
+                    })
+                  }
+                />
               </>
             )}
             <div className="actions">
@@ -263,7 +286,13 @@ function Board({ user, logout }) {
               <article className="room" key={r.id}>
                 <div className="line">
                   <b className="badge">{r.name.slice(0, 2).toUpperCase()}</b>
-                  <small>{r.role === "ADMIN" ? "Admin" : "Student"}</small>
+                  <small>
+                    {r.role === "OWNER"
+                      ? "Owner"
+                      : r.role === "ADMIN"
+                        ? "Admin"
+                        : "Student"}
+                  </small>
                 </div>
                 <h2>{r.name}</h2>
                 <p>{r.description}</p>
@@ -281,7 +310,7 @@ function Board({ user, logout }) {
                     {r._count.memberships}{" "}
                     {r._count.memberships === 1 ? "member" : "members"}
                   </button>
-                  {r.role === "ADMIN" && (
+                  {r.role !== "STUDENT" && (
                     <button
                       disabled={busy || !!invite}
                       onClick={() => switchMode("rotate", r)}
@@ -295,6 +324,137 @@ function Board({ user, logout }) {
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+function Roster({ members, busy, onAction }) {
+  const [pending, setPending] = useState(null);
+  const role = members.find((m) => m.self)?.role;
+  const owner = role === "OWNER";
+  const admin = role === "ADMIN";
+  const last =
+    admin && members.filter((m) => m.role !== "STUDENT").length === 1;
+  function options(m) {
+    if (m.self || m.role === "OWNER") return [];
+    if (owner) return [m.role === "ADMIN" ? "demote" : "promote", "remove"];
+    return admin && m.role === "STUDENT" ? ["remove"] : [];
+  }
+  const labels = {
+    promote: "Make admin",
+    demote: "Make student",
+    remove: "Remove",
+    leave: "Leave classroom",
+  };
+  const explanations = {
+    promote:
+      "They can manage students and replace invite codes. Only you can manage admins.",
+    demote:
+      "They will stay in the classroom as a student and lose admin permissions.",
+    remove:
+      "They will lose classroom access. The current invite code will stop working for everyone. Existing members keep access.",
+    leave:
+      "You will lose access. To return, you will need a valid invite code and will join as a student.",
+  };
+  return (
+    <div className="roster">
+      <p>
+        {members.length} {members.length === 1 ? "member" : "members"} ·{" "}
+        {owner
+          ? "You own this classroom"
+          : admin
+            ? "You manage this classroom"
+            : "Student access"}
+      </p>
+      {members.map((m) => (
+        <div className="member" key={m.id}>
+          <div className="identity">
+            <span aria-hidden="true">
+              {Array.from(m.name)[0]?.toUpperCase()}
+            </span>
+            <div>
+              <strong>
+                {m.name}
+                {m.self ? " (you)" : ""}
+              </strong>
+              <small>
+                {m.role === "OWNER"
+                  ? "Owner"
+                  : m.role === "ADMIN"
+                    ? "Admin"
+                    : "Student"}
+              </small>
+            </div>
+          </div>
+          {options(m).length > 0 && (
+            <div className="controls">
+              {options(m).map((action) => (
+                <button
+                  type="button"
+                  key={action}
+                  disabled={busy || !!pending}
+                  className={action}
+                  onClick={() => setPending({ action, member: m })}
+                >
+                  {labels[action]}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      ))}
+      {pending ? (
+        <div
+          className="decision"
+          role="group"
+          aria-label="Confirm membership change"
+        >
+          <strong>
+            {pending.action === "leave"
+              ? "Leave this classroom?"
+              : pending.action === "remove"
+                ? "Remove " + pending.member.name + "?"
+                : pending.action === "demote"
+                  ? "Make " + pending.member.name + " a student?"
+                  : "Make " + pending.member.name + " an admin?"}
+          </strong>
+          <p>{explanations[pending.action]}</p>
+          <div className="controls">
+            <button
+              type="button"
+              disabled={busy}
+              className={pending.action === "promote" ? "primary" : "danger"}
+              onClick={() => onAction(pending.action, pending.member)}
+            >
+              Confirm
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => setPending(null)}
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : owner ? (
+        <p className="last">
+          Only you can change admin roles. Ownership stays with you.
+        </p>
+      ) : last ? (
+        <p className="last">
+          The original owner must rejoin before you can leave.
+        </p>
+      ) : (
+        <button
+          type="button"
+          disabled={busy}
+          className="leave"
+          onClick={() => setPending({ action: "leave" })}
+        >
+          Leave classroom
+        </button>
+      )}
     </div>
   );
 }
