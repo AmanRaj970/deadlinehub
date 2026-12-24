@@ -1,3 +1,4 @@
+import { mountDeadlines } from "./deadlines.js";
 import { classroomAction, AccessError } from "./classroom-access.js";
 import { Router } from "express";
 import { createHash, randomBytes } from "node:crypto";
@@ -204,6 +205,7 @@ router.post("/:id/leave", limit, async (req, res) => {
   });
   res.sendStatus(204);
 });
+mountDeadlines(router,limit);
 router.use((err, req, res, next) => {
   if (res.headersSent) return next(err);
   if (err instanceof AccessError)

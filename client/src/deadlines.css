@@ -1,0 +1,103 @@
+.dead {
+  margin-top: 30px;
+  padding-top: 22px;
+  border-top: 1px solid #cfd9ed;
+}
+.dead > h2 {
+  margin: 24px 0 12px;
+}
+.dead form,
+.dead article {
+  max-width: 760px;
+  margin-top: 16px;
+}
+.dead select,
+.dead textarea {
+  display: block;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  background: white;
+  border: 1px solid #bbc6da;
+  border-radius: 10px;
+  padding: 13px;
+}
+.dead textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+.dead label {
+  font-size: 15px;
+}
+.dead input,
+.dead textarea,
+.dead select {
+  font-weight: 400;
+  font-size: 16px;
+  min-width: 0;
+  margin-top: 5px;
+}
+.dead .pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+.dead article > .line strong {
+  color: #2347b5;
+  text-transform: uppercase;
+  font-size: 13px;
+  letter-spacing: 0.05em;
+}
+.dead article span {
+  background: #e2f6d6;
+  color: #23572b;
+  border-radius: 18px;
+  padding: 5px 12px;
+  font-size: 13px;
+}
+.dead article .muted {
+  background: #f7e9de;
+  color: #804128;
+}
+.dead .cancelled {
+  background: #fafbfe;
+}
+.dead h3 {
+  font-size: 22px;
+  margin: 14px 0 5px;
+}
+.dead p {
+  white-space: pre-wrap;
+  margin: 8px 0;
+}
+.dead details {
+  margin-top: 20px;
+  border-top: 1px solid #e0e6f1;
+  padding-top: 14px;
+}
+.dead summary {
+  cursor: pointer;
+  color: #2545a1;
+  font-weight: 600;
+}
+.dead .revision {
+  padding: 14px;
+  background: #f4f6fc;
+  margin: 12px 0;
+  border-radius: 9px;
+}
+.dead article .actions {
+  justify-content: start;
+  margin-top: 16px;
+}
+@media (max-width: 550px) {
+  .dead .pair {
+    display: block;
+  }
+  .dead form {
+    padding: 16px;
+  }
+  .dead input {
+    max-width: 100%;
+  }
+}

@@ -1,3 +1,4 @@
+import Deadlines from "./Deadlines";
 import { useState, useEffect } from "react";
 import { Navigate } from "react-router-dom";
 import axios from "axios";
@@ -158,99 +159,110 @@ function Board({ user, logout }) {
             {notice}
           </p>
         )}
-        {mode && (
-          <form key={mode} onSubmit={submit}>
-            {mode === "create" && (
-              <>
-                <h2>Create a classroom</h2>
-                <label htmlFor="name">Classroom name</label>
-                <input
-                  id="name"
-                  name="name"
-                  maxLength="150"
-                  required
-                  placeholder="IT · Semester 5"
-                />
-                <label htmlFor="desc">Description (optional)</label>
-                <input id="desc" name="description" maxLength="500" />
-              </>
-            )}
-            {mode === "join" && (
-              <>
-                <h2>Join a classroom</h2>
-                <label htmlFor="code">Invite code</label>
-                <input
-                  id="code"
-                  name="code"
-                  required
-                  maxLength="60"
-                  autoComplete="off"
-                  placeholder="Paste the 20-character code"
-                />
-              </>
-            )}
-            {mode === "rotate" && (
-              <>
-                <h2>Replace the invite code for {selected.name}?</h2>
-                <p>
-                  The old code will stop working. Current members keep access.
-                </p>
-              </>
-            )}
-            {mode === "list" && (
-              <>
-                <h2>{selected.name} · Members</h2>
-                <Roster
-                  members={members}
-                  busy={busy}
-                  onAction={(action, member) =>
-                    run(async () => {
-                      const path =
-                        action === "leave"
-                          ? "leave"
-                          : "members/" + member.id + "/" + action;
-                      await api.post("/" + selected.id + "/" + path, {});
-                      if (action === "remove" || action === "leave")
-                        setInvite(null);
-                      switchMode("");
-                      setRefresh((n) => n + 1);
-                      setNotice(
-                        action === "leave"
-                          ? "You left " + selected.name + "."
-                          : action === "remove"
-                            ? member.name +
-                              " was removed. Generate a new code to invite people."
-                            : member.name +
-                              (action === "demote"
-                                ? " is now a student."
-                                : " is now an admin."),
-                      );
-                    })
-                  }
-                />
-              </>
-            )}
-            <div className="actions">
-              {mode !== "list" && (
-                <button className="primary" disabled={busy}>
-                  {busy
-                    ? "Working…"
-                    : {
-                        create: "Create",
-                        join: "Join",
-                        rotate: "Replace code",
-                      }[mode]}
-                </button>
+        {mode === "deadlines" ? (
+          <Deadlines
+            api={api}
+            room={selected}
+            back={() => {
+              switchMode("");
+              setRefresh((n) => n + 1);
+            }}
+          />
+        ) : (
+          mode && (
+            <form key={mode} onSubmit={submit}>
+              {mode === "create" && (
+                <>
+                  <h2>Create a classroom</h2>
+                  <label htmlFor="name">Classroom name</label>
+                  <input
+                    id="name"
+                    name="name"
+                    maxLength="150"
+                    required
+                    placeholder="IT · Semester 5"
+                  />
+                  <label htmlFor="desc">Description (optional)</label>
+                  <input id="desc" name="description" maxLength="500" />
+                </>
               )}
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => switchMode("")}
-              >
-                {mode === "list" ? "Close" : "Cancel"}
-              </button>
-            </div>
-          </form>
+              {mode === "join" && (
+                <>
+                  <h2>Join a classroom</h2>
+                  <label htmlFor="code">Invite code</label>
+                  <input
+                    id="code"
+                    name="code"
+                    required
+                    maxLength="60"
+                    autoComplete="off"
+                    placeholder="Paste the 20-character code"
+                  />
+                </>
+              )}
+              {mode === "rotate" && (
+                <>
+                  <h2>Replace the invite code for {selected.name}?</h2>
+                  <p>
+                    The old code will stop working. Current members keep access.
+                  </p>
+                </>
+              )}
+              {mode === "list" && (
+                <>
+                  <h2>{selected.name} · Members</h2>
+                  <Roster
+                    members={members}
+                    busy={busy}
+                    onAction={(action, member) =>
+                      run(async () => {
+                        const path =
+                          action === "leave"
+                            ? "leave"
+                            : "members/" + member.id + "/" + action;
+                        await api.post("/" + selected.id + "/" + path, {});
+                        if (action === "remove" || action === "leave")
+                          setInvite(null);
+                        switchMode("");
+                        setRefresh((n) => n + 1);
+                        setNotice(
+                          action === "leave"
+                            ? "You left " + selected.name + "."
+                            : action === "remove"
+                              ? member.name +
+                                " was removed. Generate a new code to invite people."
+                              : member.name +
+                                (action === "demote"
+                                  ? " is now a student."
+                                  : " is now an admin."),
+                        );
+                      })
+                    }
+                  />
+                </>
+              )}
+              <div className="actions">
+                {mode !== "list" && (
+                  <button className="primary" disabled={busy}>
+                    {busy
+                      ? "Working…"
+                      : {
+                          create: "Create",
+                          join: "Join",
+                          rotate: "Replace code",
+                        }[mode]}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => switchMode("")}
+                >
+                  {mode === "list" ? "Close" : "Cancel"}
+                </button>
+              </div>
+            </form>
+          )
         )}
         {error && <p role="alert">{error}</p>}
         {!mode && (
@@ -296,6 +308,12 @@ function Board({ user, logout }) {
                 </div>
                 <h2>{r.name}</h2>
                 <p>{r.description}</p>
+                <button
+                  disabled={busy}
+                  onClick={() => switchMode("deadlines", r)}
+                >
+                  View deadlines
+                </button>
                 <div className="line bottom">
                   <button
                     disabled={busy}
