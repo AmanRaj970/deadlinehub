@@ -50,16 +50,31 @@ export function mountDeadlines(router, limit) {
         const deadlines = await tx.deadline.findMany({
           where: { classroomId: actor.classroomId },
           orderBy: [{ status: "asc" }, { dueDate: "asc" }],
-          include: {
-            creator: { select: { name: true } },
-            history: {
-              orderBy: { version: "desc" },
-              include: { editor: { select: { name: true } } },
-            },
-          },
+          include: { creator: { select: { name: true } } },
         });
+        // Sequential batches keep this transaction on one pg connection.
+        const scope = { deadline: { classroomId: actor.classroomId } };
+        const revisions = await tx.deadlineHistory.findMany({
+          where: scope,
+          orderBy: { version: "desc" },
+          include: { editor: { select: { name: true } } },
+        });
+        const history = new Map();
+        for (const rev of revisions) {
+          if (!history.has(rev.deadlineId)) history.set(rev.deadlineId, []);
+          history.get(rev.deadlineId).push(rev);
+        }
+        const marks = await tx.progress.findMany({
+          where: { ...scope, userId: actor.userId },
+          select: { deadlineId: true, completedAt: true },
+        });
+        const times = new Map(marks.map((m) => [m.deadlineId, m.completedAt]));
         return {
-          deadlines,
+          deadlines: deadlines.map((d) => ({
+            ...d,
+            history: history.get(d.id) || [],
+            completedAt: times.get(d.id) ?? null,
+          })),
           canManage: actor.userId === ownerId || actor.role === "ADMIN",
         };
       },

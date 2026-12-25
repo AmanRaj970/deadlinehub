@@ -1,3 +1,4 @@
+import Completion from "./Completion";
 import { useEffect, useState } from "react";
 import "./deadlines.css";
 const categories = [
@@ -233,14 +234,56 @@ export default function Deadlines({ api, room, back }) {
                 <strong>
                   {d.subject} · {d.category.toLowerCase()}
                 </strong>
-                <span className={cancelled || past ? "muted" : ""}>
-                  {cancelled ? "Cancelled" : past ? "Past due" : "Upcoming"}
+                <span
+                  className={
+                    cancelled || (past && !d.completedAt) ? "muted" : ""
+                  }
+                >
+                  {cancelled
+                    ? "Cancelled"
+                    : d.completedAt
+                      ? "Completed"
+                      : past
+                        ? "Past due"
+                        : "Upcoming"}
                 </span>
               </div>
               <h3>{d.title}</h3>
               <time dateTime={d.dueDate}>{when(d.dueDate)}</time>
               {d.description && <p>{d.description}</p>}
               {d.source && <p>Source · {d.source}</p>}
+              {!cancelled && (
+                <div className="personal">
+                  <Completion
+                    item={d}
+                    roomId={room.id}
+                    onSaved={(completedAt) => {
+                      setList((current) =>
+                        current
+                          ? {
+                              ...current,
+                              deadlines: current.deadlines.map((item) =>
+                                item.id === d.id
+                                  ? { ...item, completedAt }
+                                  : item,
+                              ),
+                            }
+                          : current,
+                      );
+                      setNotice(
+                        completedAt
+                          ? "Marked complete for you."
+                          : "Moved back to pending.",
+                      );
+                    }}
+                  />
+                  <small>
+                    {d.completedAt
+                      ? "Completed " + when(d.completedAt)
+                      : "Only visible to you"}
+                  </small>
+                </div>
+              )}
               <details>
                 <summary>Revision history ({d.history.length})</summary>
                 {d.history.map((h) => (

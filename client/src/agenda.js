@@ -15,14 +15,24 @@ export function agenda(rooms, now) {
   const active = rows
     .filter((d) => d.status === "ACTIVE")
     .sort((a, b) => Date.parse(a.dueDate) - Date.parse(b.dueDate));
-  const next = active.filter((d) => Date.parse(d.dueDate) > +now);
+  const completed = active
+    .filter((d) => d.completedAt)
+    .sort((a, b) => Date.parse(b.completedAt) - Date.parse(a.completedAt));
+  const pending = active.filter((d) => !d.completedAt);
+  const percent = active.length
+    ? Math.round((100 * completed.length) / active.length)
+    : 0;
+  const next = pending.filter((d) => Date.parse(d.dueDate) > +now);
   return {
     today,
     active,
     next,
+    completed,
+    pending,
+    percent,
     todayRows: next.filter((d) => d.date === today),
     future: next.filter((d) => d.date !== today),
-    past: active.filter((d) => Date.parse(d.dueDate) <= +now).reverse(),
+    past: pending.filter((d) => Date.parse(d.dueDate) <= +now).reverse(),
     updates: rows
       .filter((d) => d.version > 1)
       .sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt)),

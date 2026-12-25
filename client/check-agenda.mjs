@@ -23,3 +23,22 @@ assert.deepEqual(
 console.log(
   "PASS: IST midnight, leap day, overdue, cancellations and revisions",
 );
+const tracked = deadlines.map((d, i) => ({
+  ...d,
+  completedAt: [0, 2, 4].includes(i) ? new Date(now).toISOString() : null,
+}));
+const mine = agenda([{ id: "a", name: "Test", deadlines: tracked }], now);
+assert.deepEqual(
+  [
+    mine.active.length,
+    mine.completed.length,
+    mine.pending.length,
+    mine.percent,
+    mine.past.length,
+    mine.todayRows.length,
+    mine.future.length,
+  ],
+  [4, 2, 2, 50, 1, 0, 1],
+);
+assert.equal(agenda([], now).percent, 0);
+console.log("PASS: personal totals, cancelled exclusion and empty dashboard");

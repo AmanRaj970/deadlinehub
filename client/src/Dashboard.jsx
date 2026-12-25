@@ -1,3 +1,4 @@
+import Completion from "./Completion";
 import { useState, useEffect } from "react";
 import { Navigate } from "react-router-dom";
 import axios from "axios";
@@ -175,13 +176,43 @@ function Workspace({ user, logout }) {
     if (page === "Classrooms") setRooms(null);
     window.scrollTo(0, 0);
   }
-  const { today, active, next, todayRows, future, past, updates } = agenda(
-    rooms || [],
-    now,
-  );
+  const {
+    today,
+    active,
+    next,
+    todayRows,
+    future,
+    past,
+    updates,
+    completed,
+    pending,
+    percent,
+  } = agenda(rooms || [], now);
   const counts = {};
   for (const d of active) counts[d.date] = (counts[d.date] || 0) + 1;
-  const groups = [active, todayRows, future, past];
+  const groups = [active, todayRows, future, past, pending, completed];
+  const workload = {};
+  for (const d of pending) workload[d.date] = (workload[d.date] || 0) + 1;
+  const [saved, setSaved] = useState("");
+  function updateItem(item, completedAt) {
+    setRooms(
+      (current) =>
+        current?.map((r) =>
+          r.id === item.room.id
+            ? {
+                ...r,
+                deadlines: r.deadlines.map((d) =>
+                  d.id === item.id ? { ...d, completedAt } : d,
+                ),
+              }
+            : r,
+        ) ?? null,
+    );
+    setSaved(
+      item.title + (completedAt ? " marked complete." : " moved to pending."),
+    );
+    reload((n) => n + 1);
+  }
   const focus = (date) => {
     setPage("Calendar");
     setFilter(-1);
@@ -194,48 +225,75 @@ function Workspace({ user, logout }) {
       : groups[filter] || next;
   const hour = new Date(now + 19800000).getUTCHours();
   const week = Array.from({ length: 7 }, (_, i) => add(today, i)),
-    peak = Math.max(1, ...week.map((k) => counts[k] || 0));
+    peak = Math.max(1, ...week.map((k) => workload[k] || 0));
   const title = pick
     ? fmt(pick, { day: "numeric", month: "long", year: "numeric" })
     : page === "Updates"
       ? "Recent changes"
-      : labels[filter] || "Next deadlines";
+      : [...labels, "Pending", "Completed"][filter] || "Next deadlines";
   const menu = ["Overview", "Classrooms", "Calendar", "Updates"];
   function row(d, change = false) {
     const cancelled = d.status === "CANCELLED",
       late = Date.parse(d.dueDate) <= now;
     return (
-      <button
-        className="task"
+      <div
+        className={
+          "taskline" + (d.completedAt && !cancelled ? " finished" : "")
+        }
         key={d.id}
-        onClick={() => go("Classrooms", d.room)}
       >
-        <span className={"tile c" + (d.subject.charCodeAt(0) % 4)}>
-          <Icon name="file" />
-        </span>
-        <span className="tasktext">
-          <strong>{d.title}</strong>
-          <small>
-            {d.subject} · {d.room.name}
-          </small>
-        </span>
-        <span
-          className={
-            "when " +
-            (late || cancelled ? "red" : d.date === today ? "amber" : "")
-          }
-        >
-          {change
-            ? cancelled
-              ? "Cancelled"
-              : "Revised"
-            : d.date === today
-              ? "Today"
-              : short(d.dueDate)}
-          <small>{change ? short(d.updatedAt) : time(d.dueDate)}</small>
-        </span>
-        <Icon name="arrow" />
-      </button>
+        {!change && (
+          <Completion
+            compact
+            item={d}
+            roomId={d.room.id}
+            onSaved={(stamp) => updateItem(d, stamp)}
+          />
+        )}
+        <button className="task" onClick={() => go("Classrooms", d.room)}>
+          {change && (
+            <span className="tile c0">
+              <Icon name="file" />
+            </span>
+          )}
+          <span className="tasktext">
+            <strong>{d.title}</strong>
+            <small>
+              {d.subject} · {d.room.name}
+            </small>
+          </span>
+          <span
+            className={
+              "when " +
+              (d.completedAt && !change
+                ? "completeDate"
+                : late || cancelled
+                  ? "red"
+                  : d.date === today
+                    ? "amber"
+                    : "")
+            }
+          >
+            {change
+              ? cancelled
+                ? "Cancelled"
+                : "Revised"
+              : d.completedAt
+                ? "Done"
+                : d.date === today
+                  ? "Today"
+                  : short(d.dueDate)}
+            <small>
+              {change
+                ? short(d.updatedAt)
+                : d.completedAt
+                  ? short(d.completedAt)
+                  : time(d.dueDate)}
+            </small>
+          </span>
+          <Icon name="arrow" />
+        </button>
+      </div>
     );
   }
   return (
@@ -387,6 +445,65 @@ function Workspace({ user, logout }) {
                 ))}
               </div>
             )}
+            {page === "Overview" && (
+              <div className="box myprogress">
+                <div className="progressText">
+                  <div className="spread">
+                    <strong>My progress</strong>
+                    <b>{active.length ? percent + "%" : "—"}</b>
+                  </div>
+                  <progress
+                    max={active.length || 1}
+                    value={completed.length}
+                    aria-label="Personal completion"
+                  />
+                  <small>
+                    {completed.length} of {active.length} active deadlines
+                    completed
+                  </small>
+                </div>
+                <div className="progressTabs">
+                  {["Pending", "Completed"].map((name, i) => (
+                    <button
+                      key={name}
+                      aria-pressed={filter === i + 4}
+                      onClick={() => setFilter(filter === i + 4 ? -1 : i + 4)}
+                    >
+                      {name} · {groups[i + 4].length}
+                    </button>
+                  ))}
+                </div>
+                {rooms.length > 0 && (
+                  <details className="byRoom">
+                    <summary>Progress by classroom</summary>
+                    {rooms.map((r) => {
+                      const tasks = r.deadlines.filter(
+                        (d) => d.status === "ACTIVE",
+                      );
+                      const n = tasks.filter((d) => d.completedAt).length;
+                      return (
+                        <div key={r.id} className="spread">
+                          <span>{r.name}</span>
+                          <strong>
+                            {tasks.length
+                              ? n +
+                                " / " +
+                                tasks.length +
+                                " · " +
+                                Math.round((100 * n) / tasks.length) +
+                                "%"
+                              : "No active tasks"}
+                          </strong>
+                        </div>
+                      );
+                    })}
+                  </details>
+                )}
+              </div>
+            )}
+            <div className="visuallyHidden" role="status">
+              {saved}
+            </div>
             <div className={"panels " + (page === "Calendar" ? "flip" : "")}>
               <div className="column">
                 <div className="box">
@@ -416,7 +533,7 @@ function Workspace({ user, logout }) {
                           : pick
                             ? "No deadlines on this day."
                             : filter < 0
-                              ? "No upcoming deadlines."
+                              ? "No upcoming deadlines. Check Overdue for unfinished work."
                               : "No matching deadlines."}
                     </p>
                   )}
@@ -447,7 +564,7 @@ function Workspace({ user, logout }) {
                   choose={focus}
                 />
                 <div className="box week">
-                  <h3>Next 7 days</h3>
+                  <h3>Pending · next 7 days</h3>
                   <div>
                     {week.map((date) => (
                       <button
@@ -455,10 +572,10 @@ function Workspace({ user, logout }) {
                         aria-label={date + " workload"}
                         onClick={() => focus(date)}
                       >
-                        <small>{counts[date] || 0}</small>
+                        <small>{workload[date] || 0}</small>
                         <span
                           style={{
-                            height: ((counts[date] || 0) * 70) / peak + 3,
+                            height: ((workload[date] || 0) * 70) / peak + 3,
                           }}
                         />
                         <small>{fmt(date, { weekday: "short" })}</small>
