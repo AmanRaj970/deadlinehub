@@ -1,0 +1,565 @@
+#root:has(.hub),
+main:has(.hub) {
+  display: block;
+  width: 100%;
+  padding: 0;
+  place-items: stretch;
+}
+#root:has(.hub) > aside,
+.hub .board > nav,
+.hub .hello {
+  display: none;
+}
+.hub {
+  --bg: #f5f7fc;
+  --surface: white;
+  --line: #e2e7f1;
+  --ink: #152342;
+  --mute: #62718a;
+  --accent: #4649d9;
+  --soft: #eff0ff;
+  --rail: 218px;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    15px/1.45 system-ui,
+    sans-serif;
+  min-height: 100svh;
+  overflow-wrap: anywhere;
+}
+.hub.night {
+  --bg: #101522;
+  --surface: #1b2234;
+  --line: #313c53;
+  --ink: #eef2ff;
+  --mute: #b1bfd6;
+  --accent: #adb3ff;
+  --soft: #2a3459;
+  color-scheme: dark;
+}
+.hub :is(small, p) {
+  color: var(--mute);
+  margin: 0;
+}
+.hub small {
+  font-size: 13px;
+  font-weight: 450;
+}
+.hub svg {
+  flex: none;
+}
+.hub :is(.rail, .bar, .canvas) button,
+.hub .shade {
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 550;
+  width: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px;
+  justify-content: center;
+  filter: none;
+}
+.hub :is(.rail, .bar, .canvas) button:hover {
+  background: var(--soft);
+  color: var(--accent);
+}
+.rail {
+  z-index: 5;
+  width: var(--rail);
+  height: 100dvh;
+  position: fixed;
+  left: 0;
+  top: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  padding: 0 15px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: auto;
+}
+.hub .rail button {
+  justify-content: flex-start;
+  padding: 12px 14px;
+  gap: 14px;
+  color: var(--mute);
+  width: 100%;
+}
+.hub .rail button[aria-current] {
+  color: var(--accent);
+  background: var(--soft);
+  font-weight: 700;
+}
+.brand,
+.bar > div,
+.spread,
+.panels,
+.column,
+.metrics {
+  display: flex;
+}
+.brand,
+.bar > div,
+.spread {
+  align-items: center;
+  gap: 10px;
+}
+.brand {
+  font-size: 20px;
+  font-weight: 780;
+  letter-spacing: -0.8px;
+  padding: 0 7px;
+  min-height: 68px;
+  margin-bottom: 15px;
+}
+.brand b,
+.avatar,
+.tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.brand b {
+  width: 33px;
+  height: 33px;
+  background: #494bdd;
+  border-radius: 11px;
+  color: white;
+}
+.brand svg {
+  stroke-width: 3;
+  width: 23px;
+  height: 23px;
+}
+.railend {
+  margin-top: auto;
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+}
+.stage {
+  margin-left: var(--rail);
+}
+.spread {
+  justify-content: space-between;
+}
+.bar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  height: 68px;
+  padding: 0 3.2%;
+}
+.bar button {
+  color: var(--mute);
+}
+.avatar {
+  background: #dfe4ff;
+  color: #3836ac;
+  border-radius: 50%;
+  width: 35px;
+  height: 35px;
+  font-size: 13px;
+}
+.canvas,
+.hub .work {
+  width: min(93%, 1320px);
+  margin: auto;
+  padding: 32px 0 50px;
+}
+.hub .board {
+  min-height: 0;
+}
+.welcome {
+  margin-bottom: 24px;
+}
+.welcome h1 {
+  font-size: clamp(25px, 2.35vw, 34px);
+  margin: 0 0 7px;
+  letter-spacing: -0.045em;
+}
+.hub .canvas button.solid {
+  background: #484ade;
+  color: white;
+  padding: 12px 17px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.hub .canvas button.solid:hover {
+  background: #3637b2;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 22px;
+}
+.hub .metrics button,
+.box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 2px 4px #1d356005;
+}
+.hub .metrics button {
+  justify-content: flex-start;
+  text-align: left;
+  padding: 20px 9%;
+  gap: 14px;
+}
+.hub .metrics button[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+.metrics b {
+  font-size: 28px;
+  display: block;
+  margin-top: 3px;
+  line-height: 1.1;
+}
+.tile {
+  width: 43px;
+  height: 43px;
+  border-radius: 13px;
+}
+.c0 {
+  background: #e8eaff;
+  color: #4547ce;
+}
+.c1 {
+  background: #fff0d4;
+  color: #a76008;
+}
+.c2 {
+  background: #d9f7f0;
+  color: #037e71;
+}
+.c3 {
+  background: #ffe3e9;
+  color: #c23556;
+}
+.panels,
+.column {
+  gap: 20px;
+  align-items: flex-start;
+}
+.column {
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+.column + .column {
+  flex: 0 0 33%;
+  min-width: 300px;
+  max-width: 395px;
+}
+.box {
+  width: 100%;
+  padding: 18px 22px;
+}
+.box h3 {
+  margin: 0;
+  font-size: 17px;
+  letter-spacing: -0.4px;
+}
+.box > .spread:first-child {
+  min-height: 36px;
+  margin-bottom: 9px;
+}
+.hub .canvas button.accent,
+.hub .canvas .legend button {
+  color: var(--accent);
+  font-size: 13px;
+  padding: 7px;
+}
+.hub .canvas button.task {
+  width: 100%;
+  gap: 13px;
+  justify-content: flex-start;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  padding: 17px 0;
+  text-align: left;
+  font-size: 14px;
+}
+.task .tile {
+  width: 36px;
+  height: 40px;
+  border-radius: 9px;
+}
+.tasktext {
+  flex: 1;
+  min-width: 0;
+}
+.task small {
+  margin-top: 4px;
+  font-size: 12px;
+}
+.task > svg {
+  color: var(--mute);
+  width: 15px;
+}
+.when {
+  text-align: right;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.hub .red {
+  color: #cd3957;
+}
+.hub .amber {
+  color: #ab5805;
+}
+.night .red {
+  color: #ff90a4;
+}
+.night .amber {
+  color: #ffbd63;
+}
+.hub .hint,
+.hub p[role="alert"] {
+  padding: 20px;
+  color: var(--mute);
+  background: var(--surface);
+}
+.calendar .spread > div {
+  display: flex;
+}
+.hub .calendar button {
+  padding: 6px;
+  font-size: 13px;
+  position: relative;
+}
+.dates {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  row-gap: 3px;
+}
+.dates small,
+.dates button {
+  text-align: center;
+  padding: 6px;
+}
+.hub .dates button {
+  height: 34px;
+}
+.hub .dates .dim {
+  color: var(--mute);
+  opacity: 0.67;
+}
+.hub .dates .current {
+  color: var(--accent);
+  background: var(--soft);
+  font-weight: 750;
+}
+.hub .dates .marked:after {
+  content: "";
+  background: var(--accent);
+  position: absolute;
+  bottom: 2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+.hub .dates button[aria-pressed="true"] {
+  background: #4346db;
+  color: white;
+}
+.hub .dates button[aria-pressed="true"]:after {
+  background: white;
+}
+.legend {
+  border-top: 1px solid var(--line);
+  padding-top: 9px;
+  margin-top: 12px;
+}
+.legend small:first-letter {
+  color: var(--accent);
+}
+.week > div {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: 132px;
+}
+.hub .week button {
+  flex-direction: column;
+  padding: 0;
+  gap: 5px;
+  width: 13%;
+}
+.week button span {
+  background: #8386ef;
+  width: 65%;
+  border-radius: 5px 5px 2px 2px;
+}
+.week button:first-child span {
+  background: #4d50dc;
+}
+.week button small {
+  font-size: 11px;
+}
+.night
+  .board
+  :is(
+    form,
+    article,
+    button,
+    input,
+    textarea,
+    select,
+    .last,
+    .decision,
+    .revision
+  ) {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+.night
+  .board
+  :is(.sub, .dead summary, .dead article > .line strong, .invite code) {
+  color: var(--accent);
+}
+.night .board button.primary {
+  background: #4749d9;
+}
+.night .board :is(.remove, .leave, .danger) {
+  color: #ff98ac;
+}
+.night .board .success {
+  background: #133b35;
+  color: #9cecc9;
+}
+@media (min-width: 801px) {
+  .hub.mini {
+    --rail: 76px;
+  }
+  .mini .rail span {
+    display: none;
+  }
+  .mini .rail button {
+    justify-content: center;
+  }
+  .mini .brand {
+    padding: 0;
+    justify-content: center;
+  }
+}
+@media (max-width: 1100px) {
+  .hub {
+    --rail: 185px;
+  }
+  .rail {
+    padding: 0 9px 15px;
+  }
+  .brand {
+    font-size: 18px;
+  }
+  .metrics,
+  .panels,
+  .column {
+    gap: 12px;
+  }
+  .hub .metrics button {
+    padding: 15px 8px;
+    gap: 7px;
+  }
+  .tile {
+    width: 33px;
+    height: 35px;
+  }
+  .box {
+    padding: 14px;
+  }
+  .task .tile {
+    display: none;
+  }
+  .column + .column {
+    min-width: 265px;
+  }
+}
+@media (max-width: 920px) {
+  .metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+  .hub .metrics button {
+    padding: 14px;
+    gap: 16px;
+  }
+}
+@media (max-width: 800px) {
+  .stage {
+    margin: 0;
+  }
+  .rail {
+    display: none;
+  }
+  .opened .rail {
+    display: flex;
+    width: 220px;
+  }
+  .hub .shade {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: #0e153f77;
+    z-index: 4;
+    width: 100%;
+  }
+  .bar > div {
+    gap: 3px;
+  }
+}
+@media (max-width: 680px) {
+  .panels {
+    flex-direction: column;
+  }
+  .panels.flip {
+    flex-direction: column-reverse;
+  }
+  .column,
+  .column + .column {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+  }
+  .canvas {
+    padding-top: 21px;
+  }
+  .welcome {
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .hub .canvas button.solid {
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+  .hub .metrics button {
+    padding: 12px 8px;
+    gap: 8px;
+  }
+  .metrics b {
+    font-size: 22px;
+  }
+  .metrics small {
+    font-size: 12px;
+  }
+  .bar {
+    height: 57px;
+  }
+  .hub .canvas button.task {
+    gap: 7px;
+  }
+  .hub .dates button {
+    height: 39px;
+  }
+  .hub .calendar {
+    order: -1;
+  }
+  .hub .flip .column + .column {
+    flex: auto;
+  }
+}

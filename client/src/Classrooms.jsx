@@ -20,24 +20,29 @@ function message(e) {
   );
 }
 
-export default function Classrooms() {
+export default function Classrooms({ initialRoom }) {
   const { user, logout } = useSession();
   return user ? (
-    <Board key={user.id} user={user} logout={logout} />
+    <Board
+      initialRoom={initialRoom}
+      key={user.id}
+      user={user}
+      logout={logout}
+    />
   ) : (
     <Navigate replace to="/login" />
   );
 }
 
-function Board({ user, logout }) {
+function Board({ user, logout, initialRoom }) {
   const [rooms, setRooms] = useState(null);
   const [refresh, setRefresh] = useState(0);
-  const [mode, setMode] = useState("");
+  const [mode, setMode] = useState(initialRoom ? "deadlines" : "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [invite, setInvite] = useState(null);
   const [copied, setCopied] = useState("");
-  const [selected, select] = useState(null);
+  const [selected, select] = useState(initialRoom || null);
   const [members, setMembers] = useState([]);
   const [notice, setNotice] = useState("");
   useEffect(() => {

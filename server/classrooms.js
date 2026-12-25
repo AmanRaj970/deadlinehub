@@ -37,6 +37,34 @@ const limit = rateLimit({
   message: { error: "Too many attempts. Try again in 15 minutes." },
 });
 
+// One membership-scoped feed, independent of the number of classes.
+router.get("/overview", async (req, res) => {
+  const memberships = await prisma.membership.findMany({
+    where: { userId: req.user.id },
+    select: {
+      classroom: {
+        select: {
+          id: true,
+          name: true,
+          deadlines: {
+            select: {
+              id: true,
+              title: true,
+              subject: true,
+              category: true,
+              dueDate: true,
+              status: true,
+              version: true,
+              updatedAt: true,
+            },
+          },
+        },
+      },
+    },
+  });
+  res.json({ rooms: memberships.map(({ classroom }) => classroom) });
+});
+
 router.get("/", async (req, res) => {
   const memberships = await prisma.membership.findMany({
     where: { userId: req.user.id },
@@ -205,7 +233,7 @@ router.post("/:id/leave", limit, async (req, res) => {
   });
   res.sendStatus(204);
 });
-mountDeadlines(router,limit);
+mountDeadlines(router, limit);
 router.use((err, req, res, next) => {
   if (res.headersSent) return next(err);
   if (err instanceof AccessError)

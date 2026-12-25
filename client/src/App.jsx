@@ -1,4 +1,4 @@
-import Classrooms from "./Classrooms";
+import Dashboard from "./Dashboard";
 import { useState } from "react";
 import {
   BrowserRouter,
@@ -124,7 +124,6 @@ function Form({ create = false }) {
   );
 }
 
-
 function Planner() {
   return (
     <aside>
@@ -161,7 +160,7 @@ export default function App() {
           <Routes>
             <Route path="/register" element={<Form key="register" create />} />
             <Route path="/login" element={<Form key="login" />} />
-            <Route path="/dashboard" element={<Classrooms />} />
+            <Route path="/dashboard" element={<Dashboard />} />
             <Route path="*" element={<Navigate replace to="/dashboard" />} />
           </Routes>
         </SessionProvider>
