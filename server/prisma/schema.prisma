@@ -26,6 +26,9 @@ enum Status {
 }
 
 model User {
+  emailDay Boolean @default(false) @map("email_day")
+  emailHour Boolean @default(false) @map("email_hour")
+  reminders ReminderDelivery[]
   id           String            @id @default(uuid()) @db.Uuid
   name         String            @db.VarChar(100)
   email        String            @unique @db.VarChar(255)
@@ -72,6 +75,7 @@ model Membership {
 }
 
 model Deadline {
+  reminders ReminderDelivery[]
   id          String            @id @default(uuid()) @db.Uuid
   classroomId String            @map("classroom_id") @db.Uuid
   createdBy   String            @map("created_by") @db.Uuid
@@ -131,4 +135,19 @@ model NotificationRead {
 
   @@id([membershipId, eventKey])
   @@map("notification_reads")
+}
+
+model ReminderDelivery {
+  userId String @db.Uuid @map("user_id")
+  deadlineId String @db.Uuid @map("deadline_id")
+  dueDate DateTime @db.Timestamptz(3) @map("due_date")
+  hours Int
+  channel String
+  sentAt DateTime? @db.Timestamptz(3) @map("sent_at")
+  retryAt DateTime @db.Timestamptz(3) @map("retry_at")
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deadline Deadline @relation(fields: [deadlineId], references: [id], onDelete: Cascade)
+
+  @@id([userId, deadlineId, dueDate, hours, channel])
+  @@map("reminder_deliveries")
 }

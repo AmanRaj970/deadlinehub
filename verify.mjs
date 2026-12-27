@@ -1,6 +1,42 @@
+import { existsSync, readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL(".", import.meta.url));
+const files = [
+  "client/check-agenda.mjs",
+  "client/check-search.mjs",
+  "client/check-phase12.mjs",
+  "client/src/Notifications.jsx",
+  "client/src/notifications.css",
+  "server/scripts/check-notifications.js",
+  "server/scripts/check-email.js",
+  "server/reminders.js",
+  "server/reminder-worker.js",
+  "server/classrooms.js",
+  "server/prisma/schema.prisma",
+  "server/prisma/migrations/20261228020000_email_reminders/migration.sql",
+];
+const missing = files.filter((file) => !existsSync(root + file));
+if (missing.length) {
+  console.error(
+    "Missing files. Copy these paths from the corresponding phase ZIP:",
+    missing,
+  );
+  process.exit(1);
+}
+for (const [file, token] of [
+  ["client/src/Notifications.jsx","EmailSettings"],
+  ["client/src/notifications.css","mailSettings"],
+  ["server/classrooms.js","mountReminders"],
+  ["server/prisma/schema.prisma","model ReminderDelivery"],
+]) {
+  if (!readFileSync(root+file,"utf8").includes(token)) {
+    console.error("Phase 14 change missing in",file);
+    process.exit(1);
+  }
+}
+console.log("PASS - required files found");
+if (process.argv.includes("--files")) process.exit(0);
 const win = process.platform === "win32";
 function run(directory, name, ...args) {
   console.log("\nChecking " + name);
@@ -29,6 +65,8 @@ for (const file of [
   "deadlines.js",
   "progress.js",
   "notifications.js",
+  "reminders.js",
+  "reminder-worker.js",
 ]) {
   run("server", file, "--check", file);
 }
@@ -44,9 +82,10 @@ if (process.argv.includes("--integration")) {
     "notification API on development database",
     "scripts/check-notifications.js",
   );
+  run("server", "email reminders with mock delivery", "scripts/check-email.js");
 } else {
   console.log(
     "Notification database tests skipped. Use --integration on a development database.",
   );
 }
-console.log("\nPASS - DeadlineHub Phase 13 checks completed");
+console.log("\nPASS - DeadlineHub Phase 14 checks completed");

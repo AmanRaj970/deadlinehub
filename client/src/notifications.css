@@ -94,3 +94,35 @@
     padding: 15px;
   }
 }
+.hub .mailSettings {
+  padding: 18px 20px;
+}
+.hub .mailSettings p {
+  margin: 5px 0 12px;
+  font-size: 14px;
+}
+.mailSettings > div,
+.mailSettings label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.hub .mailSettings label {
+  gap: 8px;
+  font-weight: 550;
+  cursor: pointer;
+  color: var(--ink);
+  margin: 0;
+  width: auto;
+}
+.hub .mailSettings input {
+  accent-color: var(--accent);
+  width: 17px;
+  height: 17px;
+  margin: 0;
+}
+.mailSettings small:not(:empty) {
+  display: block;
+  margin-top: 10px;
+}
