@@ -1,14 +1,13 @@
+import { authUrl } from "./apiUrl";
+import { Session } from "./useSession";
 import axios from "axios";
-import { createContext, useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api/auth",
+  baseURL: authUrl,
   withCredentials: true,
   timeout: 10000,
 });
-
-const Session = createContext(null);
-export const useSession = () => useContext(Session);
 
 export function SessionProvider({ children }) {
   const [user, setUser] = useState(null);

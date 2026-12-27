@@ -1,8 +1,7 @@
+import { authUrl } from "./apiUrl";
 import axios from "axios";
 import { useState } from "react";
-const base = (
-  import.meta.env.VITE_API_URL || "http://localhost:5000/api/auth"
-).replace(/\/auth\/?$/, "/classes");
+const base = authUrl.replace(/\/auth\/?$/, "/classes");
 
 export default function Completion({ item, roomId, onSaved, compact = false }) {
   const [busy, setBusy] = useState(false);

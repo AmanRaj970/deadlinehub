@@ -27,7 +27,7 @@ router.use((req, res, next) => {
   res.set("Cache-Control", "no-store");
   if (req.method === "POST") {
     const origin = req.get("Origin");
-    if (origin && origin !== "http://localhost:5173")
+    if (origin && origin !== (req.app.locals.webOrigin ?? "http://localhost:5173"))
       return res.sendStatus(403);
     if (!req.is("application/json")) return res.sendStatus(415);
   }

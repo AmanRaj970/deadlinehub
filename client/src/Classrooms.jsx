@@ -1,14 +1,13 @@
+import { authUrl } from "./apiUrl";
 import Deadlines from "./Deadlines";
 import { useState, useEffect } from "react";
 import { Navigate } from "react-router-dom";
 import axios from "axios";
-import { useSession } from "./session";
+import { useSession } from "./useSession";
 import "./classrooms.css";
 
 const api = axios.create({
-  baseURL: (
-    import.meta.env.VITE_API_URL || "http://localhost:5000/api/auth"
-  ).replace(/\/auth\/?$/, "/classes"),
+  baseURL: authUrl.replace(/\/auth\/?$/, "/classes"),
   withCredentials: true,
   timeout: 10000,
 });

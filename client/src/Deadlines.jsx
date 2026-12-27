@@ -25,6 +25,11 @@ const inputTime = (date) =>
 
 export default function Deadlines({ api, room, back }) {
   const path = "/" + room.id + "/deadlines";
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 15000);
+    return () => clearInterval(timer);
+  }, []);
   const [list, setList] = useState(null);
   const [rev, reload] = useState(0);
   const [form, setForm] = useState(null);
@@ -227,7 +232,7 @@ export default function Deadlines({ api, room, back }) {
       ) : (
         list.deadlines.map((d) => {
           const cancelled = d.status === "CANCELLED";
-          const past = Date.parse(d.dueDate) < Date.now();
+          const past = Date.parse(d.dueDate) <= now;
           return (
             <article key={d.id} className={cancelled ? "cancelled" : ""}>
               <div className="line">

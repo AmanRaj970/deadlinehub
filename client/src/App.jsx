@@ -9,7 +9,8 @@ import {
   useNavigate,
   useLocation,
 } from "react-router-dom";
-import { SessionProvider, useSession } from "./session";
+import { SessionProvider } from "./session";
+import { useSession } from "./useSession";
 
 function Form({ create = false }) {
   const { user, login, register, expired } = useSession();

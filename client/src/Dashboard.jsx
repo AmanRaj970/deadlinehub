@@ -1,11 +1,13 @@
-import Notifications, { useInbox } from "./Notifications";
+import { authUrl } from "./apiUrl";
+import Notifications from "./Notifications";
+import { useInbox } from "./useInbox";
 import Search from "./Search";
 import { defaults } from "./searchFilters";
 import Completion from "./Completion";
 import { useState, useEffect, useMemo } from "react";
 import { Navigate } from "react-router-dom";
 import axios from "axios";
-import { useSession } from "./session";
+import { useSession } from "./useSession";
 import Classrooms from "./Classrooms";
 import { agenda, day, add } from "./agenda";
 import "./dashboard.css";
@@ -52,15 +54,10 @@ const fmt = (date, opt) =>
 const short = (date) => fmt(date, { day: "numeric", month: "short" });
 const time = (date) => fmt(date, { hour: "numeric", minute: "2-digit" });
 const labels = ["All deadlines", "Due today", "Upcoming", "Overdue"];
-const url = (
-  import.meta.env.VITE_API_URL || "http://localhost:5000/api/auth"
-).replace(/\/auth\/?$/, "/classes/overview");
+const url = authUrl.replace(/\/auth\/?$/, "/classes/overview");
 
 function Calendar({ today, counts, pick, choose }) {
   const [month, setMonth] = useState((pick || today).slice(0, 7) + "-01");
-  useEffect(() => {
-    if (pick) setMonth(pick.slice(0, 7) + "-01");
-  }, [pick]);
   const offset = (new Date(month).getUTCDay() + 6) % 7;
   const move = (n) => {
     const dt = new Date(month);
@@ -613,6 +610,7 @@ function Workspace({ user, logout }) {
               </div>
               <div className="column">
                 <Calendar
+                  key={pick || "overview"}
                   today={today}
                   counts={counts}
                   pick={pick}
