@@ -1,7 +1,7 @@
 import Search from "./Search";
 import { defaults } from "./searchFilters";
 import Completion from "./Completion";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Navigate } from "react-router-dom";
 import axios from "axios";
 import { useSession } from "./session";
@@ -190,7 +190,7 @@ function Workspace({ user, logout }) {
     completed,
     pending,
     percent,
-  } = agenda(rooms || [], now);
+  } = useMemo(() => agenda(rooms || [], now), [rooms, now]);
   const counts = {};
   for (const d of active) counts[d.date] = (counts[d.date] || 0) + 1;
   const groups = [active, todayRows, future, past, pending, completed];

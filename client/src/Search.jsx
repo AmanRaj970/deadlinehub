@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { defaults, findDeadlines, normalize } from "./searchFilters";
 import Completion from "./Completion";
 import "./search.css";
@@ -70,16 +70,23 @@ export default function Search({
   const fields = [f.room, f.subject, f.category, f.from, f.to].filter(
     Boolean,
   ).length;
-  const subjects = [
-    ...new Map(active.map((d) => [normalize(d.subject), d.subject])).entries(),
-  ].sort((a, b) => a[0].localeCompare(b[0]));
-  const categories = [...new Set(active.map((d) => d.category))]
-    .sort()
-    .map((c) => [c, c[0] + c.slice(1).toLowerCase()]);
-  const invalid = f.from && f.to && f.from > f.to;
-  const rows = invalid
-    ? []
-    : findDeadlines(active, { ...f, query }, now, today);
+  const subjects = useMemo(() =>
+    [...new Map(active.map((d) => [normalize(d.subject), d.subject]))]
+      .sort((a, b) => a[0].localeCompare(b[0])), [active]);
+  const categories = useMemo(() =>
+    [...new Set(active.map((d) => d.category))]
+      .sort()
+      .map((c) => [c, c[0] + c.slice(1).toLowerCase()]), [active]);
+  const { room, subject, category, status, from, to, order } = f;
+  const invalid = from && to && from > to;
+  // Depend on the debounced query, not the raw input in f.
+  const rows = useMemo(() => {
+    if (invalid) return [];
+    return findDeadlines(active, {
+      query, room, subject, category, status, from, to, order,
+    }, now, today);
+  }, [active, query, room, subject, category, status, from, to, order,
+      invalid, now, today]);
   return (
     <div className="canvas finder">
       <div className="welcome">
