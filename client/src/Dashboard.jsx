@@ -1,3 +1,5 @@
+import Search from "./Search";
+import { defaults } from "./searchFilters";
 import Completion from "./Completion";
 import { useState, useEffect } from "react";
 import { Navigate } from "react-router-dom";
@@ -8,6 +10,7 @@ import { agenda, day, add } from "./agenda";
 import "./dashboard.css";
 
 const shapes = {
+  Search: "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M15 15l6 6",
   Overview: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
   Classrooms: "M2 7l10-4 10 4-10 5z M6 10v6q6 5 12 0v-6 M22 8v8",
   Calendar: "M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18 M8 15h2 M14 15h2",
@@ -231,7 +234,8 @@ function Workspace({ user, logout }) {
     : page === "Updates"
       ? "Recent changes"
       : [...labels, "Pending", "Completed"][filter] || "Next deadlines";
-  const menu = ["Overview", "Classrooms", "Calendar", "Updates"];
+  const [filters, setFilters] = useState(defaults);
+  const menu = ["Overview", "Search", "Classrooms", "Calendar", "Updates"];
   function row(d, change = false) {
     const cancelled = d.status === "CANCELLED",
       late = Date.parse(d.dueDate) <= now;
@@ -362,6 +366,15 @@ function Workspace({ user, logout }) {
             <strong>{page}</strong>
           </div>
           <div>
+            {page !== "Search" && (
+              <button
+                aria-label="Find deadlines"
+                title="Find deadlines"
+                onClick={() => go("Search")}
+              >
+                <Icon name="Search" />
+              </button>
+            )}
             {page !== "Classrooms" && (
               <button
                 aria-label="Refresh dashboard"
@@ -395,6 +408,18 @@ function Workspace({ user, logout }) {
           <Classrooms key={room?.id || "all"} initialRoom={room} />
         ) : !rooms ? (
           <p className="hint">{error ? "" : "Loading your dashboard…"}</p>
+        ) : page === "Search" ? (
+          <Search
+            rooms={rooms}
+            active={active}
+            today={today}
+            now={now}
+            filters={filters}
+            setFilters={setFilters}
+            openRoom={(r) => go("Classrooms", r)}
+            updateItem={updateItem}
+            saved={saved}
+          />
         ) : (
           <div className="canvas">
             <div className="spread welcome">

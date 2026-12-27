@@ -1,0 +1,203 @@
+.hub .finder .lookup,
+.hub .finder .chips,
+.finder .resultHead label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.finder .keyword {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.keyword svg {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  color: var(--mute);
+}
+.hub .finder :is(input, select) {
+  font: inherit;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  border-radius: 10px;
+  min-height: 42px;
+  padding: 9px;
+}
+.hub .finder .keyword input {
+  height: 48px;
+  padding-left: 44px;
+}
+.hub .finder .filterButton,
+.hub .finder .chips button {
+  border: 1px solid var(--line);
+  font-size: 14px;
+  padding: 10px 15px;
+}
+.hub .finder .reset,
+.hub .finder .nothing button {
+  color: var(--accent);
+  font-size: 14px;
+}
+.finder #filters:not([hidden]) {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr 1fr 1fr;
+  gap: 14px;
+}
+.finder label {
+  min-width: 0;
+  font-weight: 550;
+  color: var(--mute);
+  font-size: 13px;
+}
+.finder #filters :is(select, input) {
+  display: block;
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 450;
+}
+.hub .finder .chips {
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+  margin-top: 20px;
+  padding-top: 16px;
+  gap: 6px;
+}
+.hub .finder .chips button {
+  border-radius: 24px;
+  padding: 7px 14px;
+  font-size: 13px;
+}
+.hub .finder .chips button[aria-pressed="true"] {
+  background: #484ade;
+  color: white;
+  border-color: transparent;
+}
+.hub .finder .filterButton[aria-expanded="true"] {
+  background: var(--soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.resultHead {
+  margin: 20px 0 12px;
+  flex-wrap: wrap;
+}
+.finder .resultHead label {
+  margin: 0;
+  white-space: nowrap;
+}
+.finder .resultHead select {
+  width: auto;
+}
+.finder .results {
+  padding-block: 0;
+}
+.finder .results .taskline:first-child {
+  border: 0;
+}
+.hub .finder button.result {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 104px 190px 100px 15px;
+  gap: 12px;
+  text-align: left;
+  flex: 1;
+  min-width: 0;
+  padding: 18px 0;
+}
+.finder .kind,
+.finder time {
+  font-size: 13px;
+  color: var(--mute);
+}
+.finder .kind {
+  text-transform: capitalize;
+}
+.finder .state {
+  font-size: 12px;
+  justify-self: start;
+  border-radius: 16px;
+  padding: 5px 11px;
+  color: var(--accent);
+  background: var(--soft);
+}
+.finder .Completed {
+  color: #046149;
+  background: #d9f6e9;
+}
+.finder .Overdue {
+  color: #a51e48;
+  background: #ffe2ea;
+}
+.finder .Due {
+  color: #864409;
+  background: #ffedcf;
+}
+.finder .result > span:last-child {
+  font-size: 22px;
+  color: var(--mute);
+}
+.finder .nothing {
+  text-align: center;
+  padding: 38px 0;
+}
+.finder .nothing p {
+  margin: 10px 0;
+}
+@media (max-width: 1130px) {
+  .finder #filters:not([hidden]) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .hub .finder button.result {
+    grid-template-columns: minmax(0, 1fr) 145px 93px;
+  }
+  .finder .kind,
+  .finder .result > span:last-child {
+    display: none;
+  }
+}
+@media (max-width: 690px) {
+  .hub .finder .lookup {
+    flex-wrap: wrap;
+  }
+  .finder .keyword {
+    flex-basis: 100%;
+  }
+  .finder #filters:not([hidden]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 8px;
+  }
+  .finder #filters label:first-child {
+    grid-column: span 2;
+  }
+  .hub .finder button.result {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 5px;
+    text-align: left;
+  }
+  .finder time {
+    grid-column: 1/-1;
+  }
+  .finder .state {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .hub .finder .chips button {
+    padding: 8px 11px;
+  }
+  .hub .finder .keyword input {
+    font-size: 14px;
+  }
+  .finder .results {
+    padding-inline: 10px;
+  }
+  .finder .resultHead {
+    font-size: 14px;
+  }
+  .hub .finder .resultHead select {
+    max-width: 144px;
+  }
+}
