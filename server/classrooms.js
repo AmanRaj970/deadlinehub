@@ -1,3 +1,4 @@
+import { mountNotifications } from "./notifications.js";
 import { ownProgress, personalDeadline, mountProgress } from "./progress.js";
 import { mountDeadlines } from "./deadlines.js";
 import { classroomAction, AccessError } from "./classroom-access.js";
@@ -240,6 +241,7 @@ router.post("/:id/leave", limit, async (req, res) => {
   });
   res.sendStatus(204);
 });
+mountNotifications(router, limit);
 mountProgress(router, limit);
 mountDeadlines(router, limit);
 router.use((err, req, res, next) => {

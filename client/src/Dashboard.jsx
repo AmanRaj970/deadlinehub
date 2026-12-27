@@ -1,3 +1,4 @@
+import Notifications, { useInbox } from "./Notifications";
 import Search from "./Search";
 import { defaults } from "./searchFilters";
 import Completion from "./Completion";
@@ -10,6 +11,8 @@ import { agenda, day, add } from "./agenda";
 import "./dashboard.css";
 
 const shapes = {
+  Notifications:
+    "M18 9a6 6 0 0 0-12 0c0 6-3 6-3 8h18c0-2-3-2-3-8 M10 20a2 2 0 0 0 4 0",
   Search: "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M15 15l6 6",
   Overview: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
   Classrooms: "M2 7l10-4 10 4-10 5z M6 10v6q6 5 12 0v-6 M22 8v8",
@@ -235,7 +238,19 @@ function Workspace({ user, logout }) {
       ? "Recent changes"
       : [...labels, "Pending", "Completed"][filter] || "Next deadlines";
   const [filters, setFilters] = useState(defaults);
-  const menu = ["Overview", "Search", "Classrooms", "Calendar", "Updates"];
+  const inbox = useInbox(
+    url.replace(/overview$/, "notifications"),
+    page,
+    version,
+  );
+  const menu = [
+    "Overview",
+    "Search",
+    "Classrooms",
+    "Calendar",
+    "Updates",
+    "Notifications",
+  ];
   function row(d, change = false) {
     const cancelled = d.status === "CANCELLED",
       late = Date.parse(d.dueDate) <= now;
@@ -366,6 +381,19 @@ function Workspace({ user, logout }) {
             <strong>{page}</strong>
           </div>
           <div>
+            <button
+              className="bell"
+              aria-label={
+                "Open notifications, " + inbox.unread.length + " unread"
+              }
+              title="Notifications"
+              onClick={() =>
+                page === "Notifications" ? inbox.reload() : go("Notifications")
+              }
+            >
+              <Icon name="Notifications" />
+              {inbox.unread.length > 0 && <span>{inbox.unread.length}</span>}
+            </button>
             {page !== "Search" && (
               <button
                 aria-label="Find deadlines"
@@ -406,6 +434,8 @@ function Workspace({ user, logout }) {
         {error && <p role="alert">{error}</p>}
         {page === "Classrooms" ? (
           <Classrooms key={room?.id || "all"} initialRoom={room} />
+        ) : page === "Notifications" ? (
+          <Notifications inbox={inbox} openRoom={(r) => go("Classrooms", r)} />
         ) : !rooms ? (
           <p className="hint">{error ? "" : "Loading your dashboard…"}</p>
         ) : page === "Search" ? (

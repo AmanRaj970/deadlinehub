@@ -57,6 +57,7 @@ model Classroom {
 }
 
 model Membership {
+  reads       NotificationRead[]
   id          String    @id @default(uuid()) @db.Uuid
   userId      String    @map("user_id") @db.Uuid
   classroomId String    @map("classroom_id") @db.Uuid
@@ -120,4 +121,14 @@ model DeadlineHistory {
 
   @@unique([deadlineId, version])
   @@map("deadline_history")
+}
+
+model NotificationRead {
+  membershipId String     @map("membership_id") @db.Uuid
+  eventKey     String     @map("event_key") @db.VarChar(120)
+  readAt       DateTime   @default(now()) @map("read_at") @db.Timestamptz(3)
+  membership   Membership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+
+  @@id([membershipId, eventKey])
+  @@map("notification_reads")
 }

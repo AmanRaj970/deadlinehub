@@ -1,0 +1,96 @@
+.hub .bar .bell {
+  position: relative;
+}
+.bell span {
+  position: absolute;
+  right: -4px;
+  top: -3px;
+  font-size: 11px;
+  line-height: 17px;
+  min-width: 17px;
+  padding: 0 3px;
+  color: white;
+  background: #4649d9;
+  border-radius: 12px;
+}
+.hub .inbox button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.inboxTabs,
+.eventMeta,
+.eventActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.inboxTabs {
+  margin: 18px 0;
+}
+.hub .inbox button[aria-pressed="true"] {
+  background: var(--soft);
+  color: var(--accent);
+}
+.hub .inbox .alerts {
+  padding: 0;
+  overflow: hidden;
+}
+.alerts article {
+  padding: 19px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-left: 4px solid transparent;
+}
+.alerts article + article {
+  border-top: 1px solid var(--line);
+}
+.alerts article.fresh {
+  border-left-color: var(--accent);
+  background: color-mix(in srgb, var(--soft) 40%, var(--surface));
+}
+.alerts h3 {
+  margin: 6px 0;
+  font-size: 17px;
+}
+.eventMeta b,
+.hub .inbox .eventActions button {
+  font-size: 13px;
+  color: var(--accent);
+}
+.eventMeta {
+  gap: 14px;
+}
+.eventActions {
+  flex: none;
+}
+.quiet {
+  text-align: center;
+  padding: 36px;
+}
+@media (max-width: 950px) {
+  .alerts article {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .eventActions {
+    margin-left: -9px;
+    gap: 0;
+  }
+}
+@media (max-width: 480px) {
+  .hub .bar {
+    gap: 0;
+  }
+  .hub .bar > div {
+    gap: 0;
+  }
+  .hub .bar strong {
+    display: none;
+  }
+  .alerts article {
+    padding: 15px;
+  }
+}
